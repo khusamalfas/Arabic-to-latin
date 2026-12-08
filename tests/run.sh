@@ -187,8 +187,34 @@ run_suite() {
 		echo "$out" | grep -E 'Fatal|Uncaught|error' | head -5 | sed 's/^/    !! /'
 		printf '{"suite":"%s","id":"-","label":"suite crashed","ok":false,"kind":"check","detail":"exit %s"}\n' "$name" "$status" >> "$RESULTS"
 	fi
-	# shellcheck disable=SC2086
-	[ -n "$plugins" ] && wpq plugin deactivate $plugins --quiet > /dev/null 2>&1
+	deactivate_suite_plugins "$name" $plugins
+}
+
+# A plugin a suite activated must be off again before the next suite: a leftover one
+# (Polylang with no languages, say) crashes every later suite. Deactivate, check, and if
+# it is still active, say why and switch it off without loading any plugin code.
+deactivate_suite_plugins() {
+	local name="$1" out p still=""
+	shift
+	[ $# -eq 0 ] && return 0
+	out="$(wp --path="$SITE" plugin deactivate "$@" 2>&1)"
+	for p in "$@"; do
+		wp --path="$SITE" --skip-plugins --skip-themes plugin is-active "$p" 2>/dev/null && still="$still $p"
+	done
+	[ -z "$still" ] && return 0
+	echo "    !! still active after $name:$still — deactivate said:"
+	echo "$out" | grep -viE 'deprecat|^$' | head -6 | sed 's/^/    !!   /'
+	# Slugs come from the suites' own "// requires:" lines (letters, digits, dashes).
+	local list
+	list="$(printf "'%s'," $still)"
+	wp --path="$SITE" --skip-plugins --skip-themes eval "foreach ( array( ${list} ) as \$p ) { \$f = get_plugins( '/' . \$p ); if ( \$f ) { deactivate_plugins( \$p . '/' . key( \$f ), true ); } }" > /dev/null 2>&1
+	for p in $still; do
+		if wp --path="$SITE" --skip-plugins --skip-themes plugin is-active "$p" 2>/dev/null; then
+			printf '{"suite":"%s","id":"-","label":"%s could not be deactivated after the suite","ok":false,"kind":"check","detail":""}\n' "$name" "$p" >> "$RESULTS"
+		else
+			echo "    !! $p switched off without loading plugins"
+		fi
+	done
 }
 
 trap '[ $KEEP -eq 0 ] && stop_server' EXIT
