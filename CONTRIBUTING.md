@@ -22,7 +22,7 @@ tests/run.sh
 ```
 
 It builds a throwaway WordPress on SQLite, starts a real web server and drives the plugin the way a
-site does. Exit code 0 means everything passed. `tests/run.sh --wp=6.4` runs it against the oldest
+site does. Exit code 0 means everything passed. `tests/run.sh --wp=6.2` runs it against the oldest
 supported WordPress, and `tests/run.sh --suite=titles,http --keep` leaves the site up at
 `http://localhost:8890` so you can look at it. Needs `php`, `wp` (WP-CLI), `curl`, `unzip` and
 `python3`; see [`tests/README.md`](tests/README.md).
@@ -42,7 +42,7 @@ The plugin runs in a lot of places. In the pull request, say which of these you 
 | Editors | block editor (REST), classic editor, Quick Edit |
 | Entities | post, page, child page, custom post type, category, tag, custom taxonomy |
 | Other paths | WP-CLI, WordPress Importer, XML-RPC, uploaded file name |
-| Versions | the lowest supported WordPress (6.4) and PHP (7.4), and the newest |
+| Versions | the lowest supported WordPress (6.2) and PHP (7.4), and the newest |
 | `intl` | with and without the PHP `intl` extension |
 | Multilingual | WPML, Polylang or TranslatePress if your change touches terms or URLs |
 | WooCommerce | legacy variable products still add to the cart, if your change touches terms |
