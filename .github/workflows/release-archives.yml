@@ -1,7 +1,7 @@
 name: Release archives
 
 # On every published GitHub release:
-#   - push master and tags to the read-only Codeberg mirror (skipped until it is configured)
+#   - push master and tags to the read-only Codeberg and GitLab mirrors (each skipped until configured)
 #   - ask Software Heritage to archive the repository now
 # Zenodo needs no job here: once the repository is switched on at zenodo.org, it archives
 # each release by itself, using .zenodo.json. That file is checked on pull requests below,
@@ -67,6 +67,28 @@ jobs:
           MIRROR_REPO: ${{ vars.CODEBERG_REPO }}
           MIRROR_USER: ${{ vars.CODEBERG_USER }}
           MIRROR_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          git fetch --tags --force origin
+          bash .github/scripts/push-mirror.sh
+
+  gitlab-mirror:
+    name: GitLab mirror
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: master
+      - name: Push master and tags
+        env:
+          MIRROR_NAME: GitLab
+          MIRROR_VARS: GITLAB
+          MIRROR_HOST: https://gitlab.com
+          MIRROR_REPO: ${{ vars.GITLAB_REPO }}
+          MIRROR_USER: ${{ vars.GITLAB_USER }}
+          MIRROR_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           git fetch --tags --force origin
           bash .github/scripts/push-mirror.sh
