@@ -1,0 +1,99 @@
+name: Release archives
+
+# On every published GitHub release:
+#   - push master and tags to the read-only Codeberg mirror (skipped until it is configured)
+#   - ask Software Heritage to archive the repository now
+# Zenodo needs no job here: once the repository is switched on at zenodo.org, it archives
+# each release by itself, using .zenodo.json. That file is checked on pull requests below,
+# because a broken one makes Zenodo fail without telling anyone.
+#
+# Nothing here touches wordpress.org; releasing stays release/deploy.sh + the owner's svn ci.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .zenodo.json
+      - .github/workflows/release-archives.yml
+      - .github/scripts/push-mirror.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-archives-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  check-metadata:
+    name: Check .zenodo.json and mirror script
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: .zenodo.json is valid and complete
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          with open('.zenodo.json', encoding='utf-8') as f:
+              data = json.load(f)
+          problems = [k for k in ('upload_type', 'title', 'description', 'creators', 'license') if not data.get(k)]
+          if data.get('upload_type') != 'software':
+              problems.append('upload_type must be "software"')
+          if any(not c.get('name') for c in data.get('creators', [])):
+              problems.append('every creator needs a name')
+          if problems:
+              sys.exit('.zenodo.json: ' + ', '.join(problems))
+          print('.zenodo.json OK:', data['title'])
+          EOF
+      - name: Mirror script syntax
+        run: bash -n .github/scripts/push-mirror.sh
+
+  codeberg-mirror:
+    name: Codeberg mirror
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: master
+      - name: Push master and tags
+        env:
+          MIRROR_REPO: ${{ vars.CODEBERG_REPO }}
+          MIRROR_USER: ${{ vars.CODEBERG_USER }}
+          MIRROR_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          git fetch --tags --force origin
+          bash .github/scripts/push-mirror.sh
+
+  software-heritage:
+    name: Software Heritage save request
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request an archive of the repository
+        env:
+          ORIGIN: https://github.com/${{ github.repository }}
+        run: |
+          # Not critical: Software Heritage also crawls GitHub on its own. A failure is a
+          # visible warning on the run, never silent, but it does not fail the release.
+          api="https://archive.softwareheritage.org/api/1/origin/save/git/url/${ORIGIN}/"
+          for attempt in 1 2 3; do
+            code=$(curl -sS --max-time 30 -o response.json -w '%{http_code}' -X POST "$api" || echo 000)
+            if [ "$code" = "200" ]; then
+              status=$(python3 -c "import json; print(json.load(open('response.json')).get('save_request_status', ''))" 2>/dev/null || true)
+              case "$status" in
+                accepted|pending) echo "Software Heritage save request: $status"; exit 0 ;;
+                *) echo "::warning::Software Heritage answered 200 but status '$status'"; exit 0 ;;
+              esac
+            fi
+            echo "attempt $attempt: HTTP $code"
+            sleep $((attempt * 20))
+          done
+          echo "::warning::Software Heritage save request failed (last HTTP $code); it will still crawl GitHub by itself"
