@@ -1,0 +1,30 @@
+{
+  "upload_type": "software",
+  "title": "Arabic to Latin: Arabic slugs and permalinks in English letters (WordPress plugin)",
+  "description": "<p>WordPress plugin that turns Arabic, Persian and Urdu slugs into clean, readable URLs in Latin (English) letters: posts, pages, products, categories, tags and uploaded file names. Regional spelling styles, optional AI slug suggestions with the site owner's own key, opt-in conversion of existing slugs with 301 redirects, and compatibility with WPML, Polylang, TranslatePress, WooCommerce and ACF.</p><p>Install it from the WordPress.org plugin directory: https://wordpress.org/plugins/arabic-to-lat/</p>",
+  "creators": [
+    {
+      "name": "Alfas, Khusam"
+    }
+  ],
+  "license": "GPL-2.0-or-later",
+  "keywords": [
+    "WordPress",
+    "WordPress plugin",
+    "Arabic",
+    "Persian",
+    "Urdu",
+    "transliteration",
+    "slug",
+    "permalink",
+    "romanization"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://wordpress.org/plugins/arabic-to-lat/",
+      "relation": "isIdenticalTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
