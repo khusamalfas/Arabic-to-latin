@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Push master and all tags to the read-only Codeberg mirror.
+# Push master and all tags to a read-only mirror (Codeberg, GitLab).
 #
-# Env: MIRROR_REPO  owner/name on Codeberg (repository variable CODEBERG_REPO)
-#      MIRROR_USER  Codeberg username      (repository variable CODEBERG_USER)
-#      MIRROR_TOKEN access token with write:repository (secret CODEBERG_TOKEN)
+# Env: MIRROR_NAME  label for messages, e.g. GitLab (default Codeberg)
+#      MIRROR_VARS  prefix of the GitHub settings, e.g. GITLAB (default CODEBERG)
+#      MIRROR_REPO  owner/name, or group/subgroup/name ($MIRROR_VARS_REPO variable)
+#      MIRROR_USER  username on that host           ($MIRROR_VARS_USER variable)
+#      MIRROR_TOKEN token with write access to the repository ($MIRROR_VARS_TOKEN secret)
 #      MIRROR_HOST  optional, default https://codeberg.org (tests point it elsewhere)
 #      MIRROR_RETRY_DELAY optional, seconds between attempts, default 15 (then 30)
 #
@@ -13,24 +15,26 @@
 set -euo pipefail
 
 HOST="${MIRROR_HOST:-https://codeberg.org}"
+NAME="${MIRROR_NAME:-Codeberg}"
+VARS="${MIRROR_VARS:-CODEBERG}"
 REPO="${MIRROR_REPO:-}"
 USER_NAME="${MIRROR_USER:-}"
 TOKEN="${MIRROR_TOKEN:-}"
 
 if [ -z "$REPO" ] && [ -z "$USER_NAME" ] && [ -z "$TOKEN" ]; then
-	echo "::notice::Codeberg mirror not configured (CODEBERG_REPO, CODEBERG_USER, CODEBERG_TOKEN); skipped."
+	echo "::notice::$NAME mirror not configured (${VARS}_REPO, ${VARS}_USER, ${VARS}_TOKEN); skipped."
 	exit 0
 fi
 missing=()
-[ -n "$REPO" ] || missing+=(CODEBERG_REPO)
-[ -n "$USER_NAME" ] || missing+=(CODEBERG_USER)
-[ -n "$TOKEN" ] || missing+=(CODEBERG_TOKEN)
+[ -n "$REPO" ] || missing+=("${VARS}_REPO")
+[ -n "$USER_NAME" ] || missing+=("${VARS}_USER")
+[ -n "$TOKEN" ] || missing+=("${VARS}_TOKEN")
 if [ "${#missing[@]}" -gt 0 ]; then
-	echo "::error::Codeberg mirror is half configured; missing: ${missing[*]}"
+	echo "::error::$NAME mirror is half configured; missing: ${missing[*]}"
 	exit 1
 fi
-if ! [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
-	echo "::error::CODEBERG_REPO must look like owner/name, got '$REPO'"
+if ! [[ "$REPO" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$ ]] || [[ "$REPO" == *..* ]]; then
+	echo "::error::${VARS}_REPO must look like owner/name, got '$REPO'"
 	exit 1
 fi
 
@@ -55,7 +59,7 @@ until timeout 120 git -c credential.helper= -c credential.helper="$helper" \
 		-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
 		push --force --tags "$url" "$SRC:refs/heads/master"; do
 	if [ "$attempt" -ge "$max" ]; then
-		echo "::error::push to $url failed after $max attempts (Codeberg down, token expired or revoked, or no write access)"
+		echo "::error::push to $url failed after $max attempts ($NAME down, token expired or revoked, no write access, or a protected branch refused the push)"
 		exit 1
 	fi
 	sleep $((attempt * ${MIRROR_RETRY_DELAY:-15}))
