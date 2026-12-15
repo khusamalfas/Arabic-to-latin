@@ -4,7 +4,7 @@
  * Plugin URI:        https://wordpress.org/plugins/arabic-to-lat/
  * Description:       Converts Arabic, Persian and Urdu characters in post, page, product and term slugs and in uploaded file names to readable Latin (English) letters. Works with WPML, Polylang, TranslatePress, WooCommerce and the block editor.
  * Version:           1.2.3
- * Requires at least: 6.4
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Khusam Alfas
  * Author URI:        https://profiles.wordpress.org/5vlast/

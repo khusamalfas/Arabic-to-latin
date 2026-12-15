@@ -6,7 +6,7 @@ Automated scenario tests for Arabic to Latin. Not part of the plugin package (th
 
 ```bash
 tests/run.sh                 # latest WordPress, all suites (≈ 5 min)
-tests/run.sh --wp=6.4        # minimum supported WordPress
+tests/run.sh --wp=6.2        # minimum supported WordPress
 tests/run.sh --wpml=/path/to/sitepress-multilingual-cms   # + WPML (needs Docker running)
 ```
 

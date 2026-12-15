@@ -144,7 +144,7 @@ Every row is an action or input a real site can produce, the behaviour we promis
 | J3 | PHP without `intl` (official PHP Docker images, some hosts) | Same result as with intl: built-in table for presentation forms | 2×2=4 | `titles.php` (`--php=7.4` runs without intl) | ✅ |
 | J4 | PHP without `mbstring` | WordPress polyfills `mb_strlen` | 1×1=1 | ⛔ code review: core compat | ⛔ |
 | J5 | Database not utf8mb4 | ⛔ WordPress requirement, not plugin-specific | — | ⛔ | ⛔ |
-| J6 | WP 6.4 (minimum) and current | Full suite passes on both | 4×2=8 | `run.sh --wp=6.4` |
+| J6 | WP 6.2 (minimum) and current | Full suite passes on both | 4×2=8 | `run.sh --wp=6.2` |
 | J7 | PHP 7.4 (minimum) | Full suite passes | 5×2=10 | `run.sh --php=7.4` (Docker) | ✅ |
 
 ## K. AI slug suggestions (1.2, optional, off by default)

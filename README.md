@@ -96,7 +96,7 @@ tests/run.sh
 ```
 
 Needs `php`, `wp` (WP-CLI), `curl`, `unzip`, `python3`. Exit code 0 means everything passed. Useful
-options: `--wp=6.4` (the oldest supported WordPress), `--suite=titles,http` (just those),
+options: `--wp=6.2` (the oldest supported WordPress), `--suite=titles,http` (just those),
 `--keep` (leave the site and server up at `http://localhost:8890` to poke at), `--php=7.4` (rerun
 everything in Docker on an older PHP).
 

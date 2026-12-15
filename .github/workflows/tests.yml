@@ -65,8 +65,8 @@ jobs:
             php: '7.4'
             ext: 'gd, zip, sqlite3, pdo_sqlite, mbstring, curl, :intl'
           # The minimum WordPress the plugin header claims.
-          - name: WP 6.4 · PHP 8.1 · intl
-            wp: '6.4'
+          - name: WP 6.2 · PHP 8.1 · intl
+            wp: '6.2'
             php: '8.1'
             ext: 'gd, zip, sqlite3, pdo_sqlite, mbstring, curl, intl'
     steps:

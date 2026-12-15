@@ -6,7 +6,7 @@
 # suite in tests/suites and exits non-zero if anything fails.
 #
 #   tests/run.sh                      # all suites, latest WordPress
-#   tests/run.sh --wp=6.4             # minimum supported WordPress
+#   tests/run.sh --wp=6.2             # minimum supported WordPress
 #   tests/run.sh --suite=titles,http  # some suites only
 #   tests/run.sh --wpml=/path/to/sitepress-multilingual-cms   # + WPML suites (Docker MySQL)
 #   tests/run.sh --keep               # keep the site and server for debugging

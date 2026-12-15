@@ -1,7 +1,7 @@
 === Arabic to Latin – Arabic Slugs & Permalinks in English Letters ===
 Contributors: 5vlast
 Tags: arabic, slug, permalink, transliteration, persian
-Requires at least: 6.4
+Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.2.3
